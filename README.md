@@ -5,6 +5,7 @@
 
 - 🔗 在线演示：https://xiaozhuangping-cpu.github.io/oss-01-wallpaper/
 - 📺 视频教程：B 站 / 抖音搜索「开源小系统 01」
+- 🤖 代码由 **Claude Opus 5.5**（Anthropic，模型 ID `claude-opus-5-5`）在 Claude Code 中生成，见 [关于代码](#-关于代码)
 - 🤖 不想看文档？直接跳到 [一键 AI 部署提示词](#-一键-ai-部署提示词)
 
 ![screenshot](docs/screenshot.jpg)
@@ -108,7 +109,11 @@ python3 -m http.server 5173
 | 看不到审核按钮 | 第 4 步没做，或做完没刷新 |
 | 免费额度 | Supabase 免费版：500MB 数据库、1GB 文件存储、每月 5GB 流量；项目 7 天无访问会暂停，打开控制台即可恢复 |
 
-## 🤖 一键 AI 部署提示词
+## 🤖 关于代码
+
+本项目的全部代码（前端、数据库、部署脚本、README）由 **Anthropic 的 Claude Opus 5.5**（模型 ID：`claude-opus-5-5`）在 [Claude Code](https://claude.com/claude-code) 中生成。作者负责提出需求、确定设计方向、审核和实测。
+
+## 🧩 一键 AI 部署提示词
 
 把下面整段复制给 Claude Code / Cursor / Codex / Trae 等**能执行命令**的 AI 编程工具，它会一步步带你完成部署。需要你在浏览器里点的步骤（注册、复制密钥），它会停下来告诉你怎么做。
 
