@@ -1,0 +1,58 @@
+# 推送到 main 分支自动部署到 GitHub Pages
+# 使用前：仓库 Settings → Pages → Source 选「GitHub Actions」
+# 可选：Settings → Secrets and variables → Actions → Variables 添加
+#   SUPABASE_URL / SUPABASE_KEY / SITE_NAME，不填就是演示模式
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate js/config.js from repository variables
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
+          SITE_NAME: ${{ vars.SITE_NAME }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          node -e '
+            const e = process.env;
+            const cfg = {
+              SUPABASE_URL: e.SUPABASE_URL || "",
+              SUPABASE_KEY: e.SUPABASE_KEY || "",
+              SITE_NAME: e.SITE_NAME || "Aurora 壁纸",
+              REPO_URL: e.REPO_URL,
+            };
+            const k = cfg.SUPABASE_KEY;
+            let role = "";
+            try { role = JSON.parse(Buffer.from(k.split(".")[1], "base64url").toString()).role; } catch {}
+            if (role === "service_role" || k.startsWith("sb_secret_")) { console.error("SUPABASE_KEY 填成了 service_role / secret key，会泄露数据库最高权限，已终止部署！"); process.exit(1); }
+            require("fs").writeFileSync("js/config.js", "window.APP_CONFIG = " + JSON.stringify(cfg, null, 2) + ";\n");
+            console.log(cfg.SUPABASE_URL ? "Supabase 模式：" + cfg.SUPABASE_URL : "演示模式（未配置 SUPABASE_URL）");
+          '
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4

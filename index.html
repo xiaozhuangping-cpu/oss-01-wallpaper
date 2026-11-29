@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aurora 壁纸 · 4K 高清壁纸</title>
+  <meta name="description" content="开源 4K 壁纸站：分类浏览、搜索、收藏、投稿审核。Supabase + GitHub Pages 零成本部署。" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%2338bdf8'/><stop offset='1' stop-color='%23a78bfa'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='url(%23g)'/><path d='M7 23l6-8 4 5 3-3 5 6z' fill='white'/></svg>" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="首页">
+      <span class="brand-logo"></span>
+      <span class="brand-name" id="siteName">Aurora 壁纸</span>
+    </a>
+    <form class="search" id="searchForm" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 015.96 12.06l4.24 4.24-1.4 1.4-4.24-4.24A7.5 7.5 0 1110.5 3zm0 2a5.5 5.5 0 100 11 5.5 5.5 0 000-11z"/></svg>
+      <input id="searchInput" type="search" placeholder="搜索标题或标签，如：夜景、极简…" autocomplete="off" />
+    </form>
+    <nav class="top-actions">
+      <button class="btn btn-ghost" id="uploadBtn">投稿</button>
+      <button class="btn btn-ghost hidden" id="adminBtn">审核 <span class="badge hidden" id="pendingBadge">0</span></button>
+      <button class="btn btn-primary" id="loginBtn">登录</button>
+      <div class="user hidden" id="userBox">
+        <button class="avatar" id="avatarBtn" aria-haspopup="true"></button>
+        <div class="menu hidden" id="userMenu">
+          <div class="menu-email" id="userEmail"></div>
+          <button data-view="favorites">我的收藏</button>
+          <button data-view="mine">我的投稿</button>
+          <button id="logoutBtn">退出登录</button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <div class="demo-banner hidden" id="demoBanner">
+    当前为<b>演示模式</b>：图片来自 Lorem Picsum，分类随机。配置 Supabase 后即可登录、投稿和收藏（见 README）。
+  </div>
+
+  <section class="hero">
+    <h1>把桌面换成<span class="grad">一张好看的图</span></h1>
+    <p id="heroStat">精选 4K / 2K 高清壁纸，免费下载</p>
+  </section>
+
+  <section class="filters">
+    <div class="chips" id="categoryChips"></div>
+    <div class="filter-right">
+      <div class="seg" id="shapeSeg">
+        <button data-shape="" class="active">全部</button>
+        <button data-shape="landscape">横屏</button>
+        <button data-shape="portrait">竖屏</button>
+        <button data-shape="4k">4K</button>
+      </div>
+      <select id="sortSelect" aria-label="排序">
+        <option value="created_at">最新</option>
+        <option value="downloads">最多下载</option>
+        <option value="likes">最多收藏</option>
+      </select>
+    </div>
+  </section>
+
+  <div class="view-title hidden" id="viewTitle"><span></span><button class="link" id="backAll">← 返回全部</button></div>
+
+  <main class="grid" id="grid" aria-live="polite"></main>
+  <div class="empty hidden" id="empty">没有找到壁纸，换个关键词试试</div>
+  <div class="loader" id="loader"><span></span><span></span><span></span></div>
+  <div id="sentinel"></div>
+
+  <footer class="footer">
+    <span>开源小系统 01 · Aurora 壁纸</span>
+    <a href="https://github.com/" id="repoLink" target="_blank" rel="noopener">GitHub 源码</a>
+  </footer>
+
+  <!-- 大图预览 -->
+  <div class="lightbox hidden" id="lightbox" role="dialog" aria-modal="true">
+    <button class="lb-close" data-close aria-label="关闭">✕</button>
+    <button class="lb-nav lb-prev" id="lbPrev" aria-label="上一张">‹</button>
+    <button class="lb-nav lb-next" id="lbNext" aria-label="下一张">›</button>
+    <div class="lb-stage"><img id="lbImg" alt="" /><div class="lb-spin" id="lbSpin"></div></div>
+    <aside class="lb-info">
+      <h2 id="lbTitle"></h2>
+      <div class="lb-meta" id="lbMeta"></div>
+      <div class="lb-tags" id="lbTags"></div>
+      <div class="lb-actions">
+        <button class="btn btn-primary btn-lg" id="lbDownload">下载原图</button>
+        <button class="btn btn-ghost btn-lg" id="lbFav">♡ 收藏</button>
+        <button class="btn btn-ghost btn-lg" id="lbCopy">复制链接</button>
+      </div>
+      <p class="lb-tip">← → 切换 · Esc 关闭</p>
+    </aside>
+  </div>
+
+  <!-- 登录 -->
+  <div class="modal hidden" id="loginModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button class="modal-x" data-close>✕</button>
+      <h3>邮箱登录</h3>
+      <p class="muted">无需密码，我们会给你发一封登录邮件，点里面的链接即可。</p>
+      <form id="loginForm">
+        <input type="email" id="loginEmail" required placeholder="you@example.com" />
+        <button class="btn btn-primary btn-block" type="submit">发送登录链接</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 投稿 -->
+  <div class="modal hidden" id="uploadModal" role="dialog" aria-modal="true">
+    <div class="modal-card wide">
+      <button class="modal-x" data-close>✕</button>
+      <h3>投稿壁纸</h3>
+      <form id="uploadForm">
+        <label class="drop" id="drop">
+          <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden />
+          <img id="dropPreview" class="hidden" alt="" />
+          <span id="dropText">点击或拖拽图片到这里<br /><small>JPG / PNG / WebP，≤ 20MB，建议 ≥ 1920px</small></span>
+        </label>
+        <div class="form-row">
+          <input id="upTitle" required maxlength="60" placeholder="标题" />
+          <select id="upCategory"></select>
+        </div>
+        <input id="upTags" placeholder="标签，用逗号分隔：夜景, 城市, 蓝色" />
+        <button class="btn btn-primary btn-block" id="upSubmit" type="submit">提交审核</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 审核 -->
+  <div class="modal hidden" id="adminModal" role="dialog" aria-modal="true">
+    <div class="modal-card xwide">
+      <button class="modal-x" data-close>✕</button>
+      <h3>投稿审核</h3>
+      <div class="review-list" id="reviewList"></div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/demo-data.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
