@@ -102,7 +102,7 @@ python3 -m http.server 5173
 |---|---|
 | 一直是演示模式 | 仓库变量名必须是 `SUPABASE_URL` / `SUPABASE_KEY`，改完要重新跑一次工作流 |
 | 登录邮件点了跳到 localhost | Supabase 的 Site URL / Redirect URLs 没改成 Pages 地址 |
-| 收不到登录邮件 | Supabase 自带邮件每小时只能发几封，正式使用请在 Authentication → SMTP 配置自己的邮箱服务 |
+| 收不到登录邮件 | Supabase 自带邮件服务只给**组织成员的邮箱**发信，且每小时只有几封；要让所有访客都能登录，请在 Authentication → Emails → SMTP Settings 配置自己的邮箱服务（如 Resend、阿里云邮件推送） |
 | 投稿报 `row-level security` | 没执行 `schema.sql`，或执行时报错了，重新完整执行一次 |
 | 投稿报 `Bucket not found` | 同上，`schema.sql` 最后一段会创建 `wallpapers` 存储桶 |
 | 看不到审核按钮 | 第 4 步没做，或做完没刷新 |
