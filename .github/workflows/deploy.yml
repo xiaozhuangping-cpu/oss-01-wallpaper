@@ -50,6 +50,10 @@ jobs:
             console.log(cfg.SUPABASE_URL ? "Supabase 模式：" + cfg.SUPABASE_URL : "演示模式（未配置 SUPABASE_URL）");
           '
 
+      # GitHub Pages 会让浏览器缓存静态文件 10 分钟，加版本号保证改完配置立刻生效
+      - name: Cache-bust assets
+        run: sed -i -E 's#(css/style\.css|js/[a-z-]+\.js)"#\1?v=${{ github.run_id }}"#g' index.html
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
