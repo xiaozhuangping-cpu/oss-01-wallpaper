@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.png" width="120" alt="logo" /></p>
+
 # 开源小系统 01 · Aurora 壁纸
 
 > 零成本搭一个自己的 4K 壁纸站：分类浏览、搜索、瀑布流、大图预览、原图下载、邮箱登录、收藏、投稿 + 管理员审核。
@@ -110,6 +112,8 @@ python3 -m http.server 5173
 | 免费额度 | Supabase 免费版：500MB 数据库、1GB 文件存储、每月 5GB 流量；项目 7 天无访问会暂停，打开控制台即可恢复 |
 
 ## 🤖 关于代码
+
+Logo 由 Google Gemini 生成。
 
 本项目的全部代码（前端、数据库、部署脚本、README）由 **Anthropic 的 Claude Opus 5.5**（模型 ID：`claude-opus-5-5`）在 [Claude Code](https://claude.com/claude-code) 中生成。作者负责提出需求、确定设计方向、审核和实测。
 
