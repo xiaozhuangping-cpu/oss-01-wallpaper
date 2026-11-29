@@ -207,7 +207,7 @@ async function reload() {
   await loadMore();
 }
 async function loadMore() {
-  if (state.loading || state.done) return;
+  if (!api || state.loading || state.done) return; // Supabase SDK 还在加载时不要抢跑
   const token = reqToken;
   state.loading = true;
   show($("#loader"));
