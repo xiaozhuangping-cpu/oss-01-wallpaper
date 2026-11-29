@@ -6,7 +6,7 @@
 - 🔗 在线演示：https://xiaozhuangping-cpu.github.io/oss-01-wallpaper/
 - 📺 视频教程：B 站 / 抖音搜索「开源小系统 01」
 - 🤖 代码由 **Claude Opus 5.5**（Anthropic，模型 ID `claude-opus-5-5`）在 Claude Code 中生成，见 [关于代码](#-关于代码)
-- 🤖 不想看文档？直接跳到 [一键 AI 部署提示词](#-一键-ai-部署提示词)
+- 🧩 不想看文档？直接跳到 [一键 AI 部署提示词](#-一键-ai-部署提示词)
 
 ![screenshot](docs/screenshot.jpg)
 
